@@ -435,6 +435,7 @@ public class ApplicationLoader extends Application {
     });
 
     public static boolean isKeepAliveServiceEnabledForAccount(int account) {
+        if (true) return false; // personal build: notifications fully disabled, no background push connection
         SharedPreferences prefs = MessagesController.getNotificationsSettings(account);
         Boolean accountValue = prefs.contains("pushService") ? prefs.getBoolean("pushService", true) : null;
         Boolean globalValue = null;
@@ -449,6 +450,7 @@ public class ApplicationLoader extends Application {
     }
 
     public static boolean isPushConnectionEnabledForAccount(int account) {
+        if (true) return false; // personal build: notifications fully disabled, no background push connection
         SharedPreferences prefs = MessagesController.getNotificationsSettings(account);
         Boolean accountValue = prefs.contains("pushConnection") ? prefs.getBoolean("pushConnection", true) : null;
         Boolean globalValue = null;
@@ -463,6 +465,7 @@ public class ApplicationLoader extends Application {
     }
 
     public static boolean shouldRunKeepAliveService() {
+        if (true) return false; // personal build: notifications fully disabled, no background push connection
         boolean anyEnabled = false;
         boolean anyExplicit = false;
         SharedPreferences globalPrefs = MessagesController.getGlobalNotificationsSettings();

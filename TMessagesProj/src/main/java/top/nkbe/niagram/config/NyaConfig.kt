@@ -496,7 +496,7 @@ object NyaConfig {
         addConfig(
             "PushServiceType",
             ConfigItem.configTypeInt,
-            0 // personal build: in-app push (no Firebase); 2 = UnifiedPush
+            0 // personal build: no push (notifications disabled)
         )
     val pushServiceTypeInAppDialog =
         addConfig(
