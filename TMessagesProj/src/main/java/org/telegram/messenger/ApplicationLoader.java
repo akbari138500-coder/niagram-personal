@@ -71,8 +71,6 @@ import top.nkbe.niagram.helpers.remote.ApkDownloader;
 import top.nkbe.niagram.helpers.remote.SilentApkInstaller;
 import top.nkbe.niagram.utils.DnsFactory;
 import top.nkbe.niagram.utils.ProxyUtil;
-import com.google.firebase.analytics.FirebaseAnalytics;
-import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
 import static android.os.Build.VERSION.SDK_INT;
 
@@ -290,13 +288,7 @@ public class ApplicationLoader extends Application {
         SharedConfig.loadConfig();
         NyaConfig.init();
         SharedPrefsHelper.init(applicationContext);
-        boolean enableDiagnostics = AndroidUtil.shouldEnableCrashlytics();
-        FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(enableDiagnostics);
-        try {
-            FirebaseAnalytics.getInstance(applicationContext).setAnalyticsCollectionEnabled(enableDiagnostics);
-        } catch (Exception e) {
-            FileLog.e(e);
-        }
+        // personal build: Firebase Crashlytics/Analytics removed
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) { //TODO improve account
             UserConfig.getInstance(a).loadConfig();
             MessagesController.getInstance(a);

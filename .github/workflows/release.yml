@@ -1,18 +1,8 @@
-name: Release Build
+name: Release Build (personal)
 
+# Personal build: manual only, arm64-v8a only, no Telegram/GitHub-release upload.
 on:
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - '**.md'
-      - '.github/**'
-      - '!.github/workflows/release.yml'
   workflow_dispatch:
-    inputs:
-      upload:
-        description: 'Skip Upload: Set to "y" to skip uploading the build.'
-        required: false
 
 permissions:
   contents: read
@@ -24,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [universal, arm64-v8a, x86_64]
+        target: [arm64-v8a]
     env:
       CCACHE_COMPILERCHECK: "%compiler% -dumpmachine; %compiler% -dumpversion"
       CCACHE_HARDLINK: "true"
@@ -34,6 +24,17 @@ jobs:
       CCACHE_BASEDIR: "${{ github.workspace }}"
       NATIVE_TARGET: ${{ matrix.target }}
     steps:
+      - name: Check required secrets
+        env:
+          TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
+          TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          missing=0
+          for v in TELEGRAM_APP_ID TELEGRAM_APP_HASH KEYSTORE_BASE64; do
+            if [ -z "${!v}" ]; then echo "::error::secret $v is not set"; missing=1; fi
+          done
+          exit $missing
       - name: Checkout
         uses: actions/checkout@v7
         with:
@@ -115,93 +116,6 @@ jobs:
         with:
           name: Release-${{ matrix.target }}
           path: TMessagesProj/build/outputs/apk/release/*-${{ matrix.target }}.apk
-
-  upload:
-    name: Upload release
-    if: github.event.inputs.upload != 'y' && !contains(github.event.head_commit.message, '[skip upload]')
-    runs-on: ubuntu-latest
-    needs:
-      - build
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-      - name: Download Artifacts
-        uses: actions/download-artifact@v8
-        with:
-          path: artifacts
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-      - name: Send to Telegram
-        env:
-          APP_ID: ${{ secrets.APP_ID || secrets.TELEGRAM_APP_ID }}
-          APP_HASH: ${{ secrets.APP_HASH || secrets.TELEGRAM_APP_HASH }}
-          HELPER_BOT_SESSION_STRING: ${{ secrets.HELPER_BOT_SESSION_STRING }}
-          COMMIT_ID: ${{ github.event.head_commit.id }}
-          COMMIT_URL: ${{ github.event.head_commit.url }}
-          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
-        run: |
-          set -euo pipefail
-          if [ -z "${{ secrets.HELPER_BOT_TOKEN }}" ] || [ -z "${{ secrets.HELPER_BOT_TARGET }}" ]; then
-            echo "::warning::HELPER_BOT_TOKEN or HELPER_BOT_TARGET not configured, skipping Telegram upload."
-            exit 0
-          fi
-
-          # Sync runner clock with Telegram server to prevent MTProto msg_id timestamp drift
-          TG_DATE=$(curl -sI https://api.telegram.org | grep -i '^date:' | cut -d' ' -f2- || true)
-          if [ -n "$TG_DATE" ]; then
-            echo "Syncing runner time with Telegram server: $TG_DATE"
-            sudo date -s "$TG_DATE" || true
-          fi
-
-          export BUILD_TIMESTAMP=$(date +%s)
-          python -m pip install -r Tools/scripts/requirements.txt
-          python Tools/scripts/upload.py "${{ secrets.HELPER_BOT_TOKEN }}" "${{ secrets.HELPER_BOT_TARGET }}" release "${{ secrets.HELPER_BOT_CANARY_TARGET }}"
-
-  github_release:
-    name: Create GitHub Release
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.inputs.upload != 'y' && !contains(github.event.head_commit.message, '[skip release]')
-    runs-on: ubuntu-latest
-    needs:
-      - build
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-      - name: Download Artifacts
-        uses: actions/download-artifact@v8
-        with:
-          path: artifacts
-      - name: Publish GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TARGET_SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          mapfile -t APKS < <(find artifacts -type f -name '*.apk' | sort)
-          if [ "${#APKS[@]}" -eq 0 ]; then
-            echo "::error::No APK artifacts found."
-            exit 1
-          fi
-
-          APP_VER=$(grep '^APP_VERSION_NAME=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
-          VER_CODE=$(sed -nE 's/^[[:space:]]*def[[:space:]]+verCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' TMessagesProj/build.gradle | head -n1)
-          if [ -z "$APP_VER" ] || [ -z "$VER_CODE" ]; then
-            echo "::error::Failed to parse APP_VERSION_NAME or verCode."
-            exit 1
-          fi
-
-          if gh release view "$VER_CODE" -R "${{ github.repository }}" >/dev/null 2>&1; then
-            echo "Release $VER_CODE already exists, skipping creation."
-            exit 0
-          fi
-
-          gh release create "$VER_CODE" \
-            -R "${{ github.repository }}" \
-            --target "$TARGET_SHA" \
-            --title "${APP_VER}.${VER_CODE}" \
-            --generate-notes \
-            "${APKS[@]}"
+          retention-days: 1
+          if-no-files-found: error
 

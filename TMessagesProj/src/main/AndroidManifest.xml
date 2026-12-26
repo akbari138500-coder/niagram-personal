@@ -59,7 +59,6 @@
     <uses-permission android:name="android.permission.MANAGE_OWN_CALLS"/>
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
@@ -449,7 +448,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
-                <data android:mimeType="vnd.android.cursor.item/vnd.top.nkbe.niagram.android.profile"/>
+                <data android:mimeType="vnd.android.cursor.item/vnd.top.nkbe.niagram.mahdi.android.profile"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
@@ -509,8 +508,8 @@
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
-                <data android:mimeType="vnd.android.cursor.item/vnd.top.nkbe.niagram.android.call"/>
-                <data android:mimeType="vnd.android.cursor.item/vnd.top.nkbe.niagram.android.call.video"/>
+                <data android:mimeType="vnd.android.cursor.item/vnd.top.nkbe.niagram.mahdi.android.call"/>
+                <data android:mimeType="vnd.android.cursor.item/vnd.top.nkbe.niagram.mahdi.android.call.video"/>
             </intent-filter>
         </activity-alias>
         <activity

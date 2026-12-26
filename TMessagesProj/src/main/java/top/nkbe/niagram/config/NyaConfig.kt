@@ -496,7 +496,7 @@ object NyaConfig {
         addConfig(
             "PushServiceType",
             ConfigItem.configTypeInt,
-            1
+            0 // personal build: in-app push (no Firebase); 2 = UnifiedPush
         )
     val pushServiceTypeInAppDialog =
         addConfig(
@@ -1201,7 +1201,7 @@ object NyaConfig {
         addConfig(
             "DisableCrashlyticsCollection",
             ConfigItem.configTypeBool,
-            false
+            true
         )
     val showStickersRowToplevel =
         addConfig(
@@ -1606,13 +1606,13 @@ object NyaConfig {
         addConfig(
             "AutoUpdateChannel",
             ConfigItem.configTypeInt,
-            1 // 0: off; 1: release; 2: beta
+            0 // personal build: updates off (0: off; 1: release; 2: beta)
         )
     val checkUpdateOnLaunch =
         addConfig(
             "CheckUpdateOnLaunch",
             ConfigItem.configTypeBool,
-            true
+            false
         )
     val premiumItemEmojiStatus =
         addConfig(

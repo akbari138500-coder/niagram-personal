@@ -10,7 +10,6 @@ import android.os.Build;
 
 import androidx.annotation.Nullable;
 
-import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
 import org.telegram.messenger.FileLog;
 
@@ -126,7 +125,7 @@ public class IconsResources extends Resources {
                 // "Recursive reference in drawable", degrade to the original (non-solar) icon.
                 FileLog.e("IconsResources: recursive reference guard triggered for id=" + originalId + " api=" + Build.VERSION.SDK_INT, e);
                 try {
-                    FirebaseCrashlytics.getInstance().log("IconsResources_recursive_guard api=" + Build.VERSION.SDK_INT + " id=" + originalId + " err=" + e.getMessage());
+                    org.telegram.messenger.FileLog.d("IconsResources_recursive_guard api=" + Build.VERSION.SDK_INT + " id=" + originalId + " err=" + e.getMessage());
                 } catch (Throwable ignore) {
                 }
                 try {

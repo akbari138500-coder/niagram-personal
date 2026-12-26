@@ -1596,7 +1596,7 @@ public class SharedConfig {
                 break;
             }
         }
-        if (!hasBuiltInProxy) {
+        if (false && !hasBuiltInProxy) { // personal build: don't auto-add the third-party WS relay proxy
             ProxyInfo info = new ProxyInfo(WebSocketHelper.proxyServer, 6356, "", "", "");
             proxyList.add(info);
         }

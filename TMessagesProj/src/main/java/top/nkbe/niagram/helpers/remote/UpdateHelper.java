@@ -40,6 +40,7 @@ public class UpdateHelper extends BaseRemoteHelper {
     public static final int UPDATE_CHANNEL_BETA = UpdateCheckPolicy.UPDATE_CHANNEL_BETA;
 
     public static final String TELEGRAM_BETA_CHANNEL_USERNAME = "NiagramX";
+    public static final boolean PERSONAL_BUILD_UPDATES_DISABLED = true;
     public static final String GITHUB_RELEASE_API_URL = "https://api.github.com/repos/HSSkyBoy/Niagram/releases/latest";
 
     // Matches e.g.:
@@ -64,6 +65,7 @@ public class UpdateHelper extends BaseRemoteHelper {
     }
 
     public static boolean isAutoCheckEnabled() {
+        if (PERSONAL_BUILD_UPDATES_DISABLED) return false;
         return UpdateCheckPolicy.isAutoCheckEnabled(
                 NyaConfig.INSTANCE.getCheckUpdateOnLaunch().Bool(),
                 NyaConfig.INSTANCE.getAutoUpdateChannel().Int()
@@ -124,6 +126,11 @@ public class UpdateHelper extends BaseRemoteHelper {
     }
 
     public void checkNewVersionAvailable(Delegate delegate, boolean force, boolean updateAlways) {
+        if (PERSONAL_BUILD_UPDATES_DISABLED) {
+            // personal build (own signing key): never fetch/install upstream APKs
+            notifyDelegate(delegate, null, null);
+            return;
+        }
         if (!isAutoCheckEnabled() && !force && !updateAlways) {
             notifyDelegate(delegate, null, null);
             return;

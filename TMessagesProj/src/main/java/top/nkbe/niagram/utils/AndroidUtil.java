@@ -373,7 +373,7 @@ public class AndroidUtil {
 
     @SuppressWarnings("ConstantValue")
     public static boolean shouldEnableCrashlytics() {
-        return !BuildConfig.DEBUG
+        return false && !BuildConfig.DEBUG
                 && "top.nkbe.niagram".equals(BuildConfig.APPLICATION_ID)
                 && !NyaConfig.INSTANCE.getDisableCrashlyticsCollection().Bool();
     }

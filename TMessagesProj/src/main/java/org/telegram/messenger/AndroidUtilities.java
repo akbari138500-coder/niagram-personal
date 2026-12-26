@@ -109,7 +109,6 @@ import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
-import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.Interpolator;
@@ -6922,7 +6921,7 @@ public class AndroidUtilities {
                 // dispatching to remaining children.
                 FileLog.e("fixedDispatchApplyWindowInsets: api=" + Build.VERSION.SDK_INT + " " + e.getMessage());
                 try {
-                    FirebaseCrashlytics.getInstance().log("fixedDispatchApplyWindowInsets_NoSuchMethodError_caught api=" + Build.VERSION.SDK_INT + " msg=" + e.getMessage());
+                    FileLog.d("fixedDispatchApplyWindowInsets_NoSuchMethodError_caught api=" + Build.VERSION.SDK_INT + " msg=" + e.getMessage());
                 } catch (Throwable ignore) {
                 }
             }
@@ -7002,7 +7001,7 @@ public class AndroidUtilities {
         } catch (NoSuchMethodError e) {
             FileLog.e("getDefaultWindowInsets: api=" + Build.VERSION.SDK_INT + " " + e.getMessage());
             try {
-                FirebaseCrashlytics.getInstance().log("getDefaultWindowInsets_NoSuchMethodError_caught api=" + Build.VERSION.SDK_INT + " msg=" + e.getMessage());
+                FileLog.d("getDefaultWindowInsets_NoSuchMethodError_caught api=" + Build.VERSION.SDK_INT + " msg=" + e.getMessage());
             } catch (Throwable ignore) {
             }
 
