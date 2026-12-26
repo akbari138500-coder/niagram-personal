@@ -745,6 +745,12 @@ public class ConnectionsManager extends BaseController {
         // Server config: the account's sessions run on the Rust MTProto engine (jni/tgnet/EngineHost.h).
         // Read at each account's first init, so a change takes effect after a restart.
         native_setRustEngine(currentAccount, isMtprotoEngineEnabled(currentAccount));
+        // Niagram personal build: tgnet encrypts its files (auth keys) with this key; without it nothing is saved.
+        byte[] storageKey = org.telegram.messenger.SecureStore.nativeKeyCopy(ApplicationLoader.applicationContext);
+        if (storageKey != null) {
+            native_setStorageKey(storageKey);
+            java.util.Arrays.fill(storageKey, (byte) 0);
+        }
         native_init(currentAccount, version, layer, apiId, deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, logPath, regId, cFingerprint, installer, packageId, timezoneOffset, userId, userPremium, enablePushConnection, ApplicationLoader.isNetworkOnline(), ApplicationLoader.getCurrentNetworkType(), SharedConfig.measureDevicePerformanceClass());
         checkConnection();
     }
@@ -1101,6 +1107,7 @@ public class ConnectionsManager extends BaseController {
         setProxySettings(enabled, builder.build());
     }
 
+    public static native boolean native_setStorageKey(byte[] key);
     public static native void native_switchBackend(int currentAccount, boolean restart);
     public static native int native_isTestBackend(int currentAccount);
     public static native void native_pauseNetwork(int currentAccount);

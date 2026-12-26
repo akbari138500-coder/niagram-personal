@@ -111,6 +111,17 @@ public class ApplicationLoader extends Application {
     private static ILocationServiceProvider locationServiceProvider;
     private Thread.UncaughtExceptionHandler systemUncaughtExceptionHandler;
 
+    // Niagram personal build: values of the sensitive preference files (login tokens, UserConfig, API keys)
+    // are kept encrypted at rest; every getSharedPreferences() on the application context goes through here.
+    @Override
+    public SharedPreferences getSharedPreferences(String name, int mode) {
+        SharedPreferences preferences = super.getSharedPreferences(name, mode);
+        if (SecurePrefs.isProtected(name)) {
+            return SecurePrefs.wrap(name, preferences, () -> SecureStore.prefsKey(this));
+        }
+        return preferences;
+    }
+
     @Override
     protected void attachBaseContext(Context base) {
         systemUncaughtExceptionHandler = Thread.getDefaultUncaughtExceptionHandler();

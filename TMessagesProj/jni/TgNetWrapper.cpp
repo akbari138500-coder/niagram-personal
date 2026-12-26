@@ -1,4 +1,5 @@
 #include <jni.h>
+#include <cstring>
 #include "tgnet/ApiScheme.h"
 #include "tgnet/BuffersStorage.h"
 #include "tgnet/NativeByteBuffer.h"
@@ -7,6 +8,7 @@
 #include "tgnet/ConnectionSocket.h"
 #include "tgnet/FileLog.h"
 #include "tgnet/Handshake.h"
+#include "tgnet/Config.h"
 #include <openssl/rand.h>
 #include <openssl/sha.h>
 #include <openssl/bn.h>
@@ -519,6 +521,25 @@ void setRustEngine(JNIEnv *env, jclass c, jint instanceNum, jboolean value) {
     ConnectionsManager::getInstance(instanceNum).setRustEngineRequested(value);
 }
 
+// Niagram personal build: the 32-byte key tgnet encrypts its files with (Config.cpp); set once before init.
+jboolean setStorageKey(JNIEnv *env, jclass c, jbyteArray key) {
+    if (key == nullptr) {
+        return JNI_FALSE;
+    }
+    jsize length = env->GetArrayLength(key);
+    if (length != 32) {
+        return JNI_FALSE;
+    }
+    jbyte *bytes = env->GetByteArrayElements(key, nullptr);
+    if (bytes == nullptr) {
+        return JNI_FALSE;
+    }
+    bool result = Config::setStorageKey((const uint8_t *) bytes, (size_t) length);
+    memset(bytes, 0, (size_t) length);
+    env->ReleaseByteArrayElements(key, bytes, JNI_ABORT);
+    return result ? JNI_TRUE : JNI_FALSE;
+}
+
 void setJava(JNIEnv *env, jclass c, jboolean useJavaByteBuffers) {
     ConnectionsManager::useJavaVM(java, useJavaByteBuffers);
     for (int a = 0; a < MAX_ACCOUNT_COUNT; a++) {
@@ -558,6 +579,7 @@ static JNINativeMethod ConnectionsManagerMethods[] = {
         {"native_setNetworkAvailable", "(IZIZ)V", (void *) setNetworkAvailable},
         {"native_setPushConnectionEnabled", "(IZ)V", (void *) setPushConnectionEnabled},
         {"native_setJava", "(Z)V", (void *) setJava},
+        {"native_setStorageKey", "([B)Z", (void *) setStorageKey},
         {"native_setRustEngine", "(IZ)V", (void *) setRustEngine},
         {"native_applyDnsConfig", "(IJLjava/lang/String;I)V", (void *) applyDnsConfig},
         {"native_checkProxy", "(ILjava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/telegram/tgnet/RequestTimeDelegate;)J", (void *) checkProxy},
