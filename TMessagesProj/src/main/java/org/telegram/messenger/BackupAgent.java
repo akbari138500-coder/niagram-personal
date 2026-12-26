@@ -15,6 +15,7 @@ public class BackupAgent extends BackupAgentHelper {
     }
 
     public static void requestBackup() {
+        if (true) return; // personal build: backups disabled
         if (backupManager == null) {
             backupManager = new BackupManager(ApplicationLoader.applicationContext);
         }
